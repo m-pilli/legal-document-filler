@@ -2,6 +2,12 @@
 
 A modern web application that automates the process of filling in document templates. Upload your .docx templates with placeholders, fill in the values through an intuitive interface, and download your completed documents instantly.
 
+## 🌐 Live Demo
+
+**🚀 [Try the app now!](https://legal-document-fillerr.vercel.app/)**
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/m-pilli/legal-document-filler)
+
 ## ✨ Features
 
 - **Smart Placeholder Detection**: Automatically identifies placeholders in your documents using various formats:
