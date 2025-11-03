@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Legal Document Filler</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #a8e6cf 0%, #ffd3b6 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .upload-section {
+            border: 3px dashed #88d8b0;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-section:hover {
+            border-color: #ffaaa5;
+            background: #fef9f6;
+        }
+
+        .upload-section.dragover {
+            border-color: #ffaaa5;
+            background: #fff5f2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #a8e6cf 0%, #88d8b0 100%);
+            color: #2d5f4d;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(136, 216, 176, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(136, 216, 176, 0.6);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #ffd3b6 0%, #ffaaa5 100%);
+            color: #8b4545;
+            box-shadow: 0 4px 15px rgba(255, 170, 165, 0.4);
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 6px 20px rgba(255, 170, 165, 0.6);
+        }
+
+        .placeholder-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .placeholder-item {
+            background: #f9fdf7;
+            border-left: 4px solid #a8e6cf;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .placeholder-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .placeholder-label::before {
+            content: "📝 ";
+        }
+
+        .placeholder-hint {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #a8e6cf;
+            box-shadow: 0 0 0 3px rgba(168, 230, 207, 0.2);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #88d8b0;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #88d8b0;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .document-preview {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f9fdf7;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .document-preview h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .preview-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Legal Document Filler</h1>
+        <p class="subtitle">Upload your document template and fill placeholders with ease</p>
+
+        <div class="status-message" id="statusMessage"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Processing document...</p>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-icon">📤</div>
+            <p class="upload-text">Click to upload or drag & drop</p>
+            <p class="upload-hint">Only .docx files are supported</p>
+            <input type="file" id="fileInput" accept=".docx">
+        </div>
+
+        <div class="placeholder-section" id="placeholderSection">
+            <h2>Fill in the placeholders:</h2>
+            <div id="placeholdersContainer"></div>
+            <div class="action-buttons">
+                <button class="btn" onclick="generateDocument()">✨ Generate Document</button>
+                <button class="btn" onclick="resetApp()">🔄 Start Over</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedData = null;
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+        const placeholderSection = document.getElementById('placeholderSection');
+        const loading = document.getElementById('loading');
+        const statusMessage = document.getElementById('statusMessage');
+
+        // Upload section click
+        uploadSection.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                uploadFile(e.target.files[0]);
+            }
+        });
+
+        // Drag and drop
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('dragover');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                uploadFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        function uploadFile(file) {
+            if (!file.name.endsWith('.docx')) {
+                showStatus('Please upload a .docx file', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            loading.style.display = 'block';
+            hideStatus();
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+                
+                if (data.success) {
+                    uploadedData = data;
+                    showPlaceholders(data.structure.placeholders);
+                    showStatus('Document uploaded successfully! Fill in the placeholders below.', 'success');
+                } else {
+                    showStatus('Error: ' + (data.error || 'Upload failed'), 'error');
+                    console.error('Upload error:', data.error);
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                showStatus('An error occurred during upload: ' + error.message, 'error');
+                console.error('Error:', error);
+            });
+        }
+
+        function showPlaceholders(placeholders) {
+            uploadSection.style.display = 'none';
+            placeholderSection.style.display = 'block';
+
+            const container = document.getElementById('placeholdersContainer');
+            container.innerHTML = '';
+
+            if (placeholders.length === 0) {
+                container.innerHTML = '<p style="color: #666;">No placeholders found in the document.</p>';
+                return;
+            }
+
+            placeholders.forEach((placeholder, index) => {
+                const item = document.createElement('div');
+                item.className = 'placeholder-item';
+
+                const label = document.createElement('div');
+                label.className = 'placeholder-label';
+                label.textContent = placeholder;
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.id = `placeholder_${index}`;
+                input.placeholder = `Enter value for ${placeholder}`;
+                input.dataset.placeholder = placeholder;
+
+                // Auto-detect input types - use word boundaries to avoid false matches
+                const lowerPlaceholder = placeholder.toLowerCase();
+                if (lowerPlaceholder.includes('email')) {
+                    input.type = 'email';
+                } else if (/\bdate\b/.test(lowerPlaceholder)) {
+                    // Only match "date" as a whole word, not part of another word like "candidate"
+                    input.type = 'date';
+                } else if (placeholder.length > 50 || lowerPlaceholder.includes('description') || 
+                          lowerPlaceholder.includes('address') || lowerPlaceholder.includes('note')) {
+                    input.outerHTML = `<textarea id="placeholder_${index}" data-placeholder="${placeholder}" 
+                        placeholder="Enter value for ${placeholder}"></textarea>`;
+                }
+
+                item.appendChild(label);
+                item.appendChild(input);
+                container.appendChild(item);
+            });
+        }
+
+        function generateDocument() {
+            if (!uploadedData) {
+                showStatus('Please upload a document first', 'error');
+                return;
+            }
+
+            const inputs = document.querySelectorAll('#placeholdersContainer input, #placeholdersContainer textarea');
+            const values = {};
+
+            inputs.forEach(input => {
+                const placeholder = input.dataset.placeholder;
+                const value = input.value.trim();
+                
+                if (!value) {
+                    input.style.borderColor = '#ff6b6b';
+                    input.focus();
+                    showStatus('Please fill in all placeholders', 'error');
+                    return;
+                }
+                
+                values[placeholder] = value;
+                input.style.borderColor = '';
+            });
+
+            if (Object.keys(values).length !== uploadedData.structure.placeholders.length) {
+                return;
+            }
+
+            loading.style.display = 'block';
+            hideStatus();
+
+            fetch('/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    filepath: uploadedData.filepath,
+                    values: values
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    return response.blob();
+                }
+                return response.json().then(data => {
+                    throw new Error(data.error || 'Generation failed');
+                });
+            })
+            .then(blob => {
+                loading.style.display = 'none';
+                showStatus('✓ Document generated successfully! Your download should start automatically.', 'success');
+                
+                // Download the file
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'completed_document.docx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+                
+                // Show helpful message
+                setTimeout(() => {
+                    showStatus('✓ Download complete! Open "completed_document.docx" in Microsoft Word.', 'success');
+                }, 1000);
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                showStatus('Generation Error: ' + (error.message || 'An error occurred'), 'error');
+                console.error('Generation error:', error);
+            });
+        }
+
+        function resetApp() {
+            uploadedData = null;
+            uploadSection.style.display = 'block';
+            placeholderSection.style.display = 'none';
+            fileInput.value = '';
+            hideStatus();
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.style.display = 'block';
+        }
+
+        function hideStatus() {
+            statusMessage.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
+
+
